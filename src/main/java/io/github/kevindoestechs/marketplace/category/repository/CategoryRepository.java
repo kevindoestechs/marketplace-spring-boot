@@ -1,4 +1,12 @@
 package io.github.kevindoestechs.marketplace.category.repository;
 
-public interface CategoryRepository {
+import io.github.kevindoestechs.marketplace.entity.Category;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface CategoryRepository extends JpaRepository<Category, Long> {
+
 }

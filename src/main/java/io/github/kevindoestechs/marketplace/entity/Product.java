@@ -5,8 +5,6 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 @Table(name = "products")
@@ -22,8 +20,8 @@ public class Product {
     private Long productId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @Column(name = "user_id")
-    private Long seller;
+    @JoinColumn(name = "user_id", nullable = false)
+    private User seller;
 
     @Column(name = "name", nullable = false, length = 255)
     private String name;
@@ -45,12 +43,4 @@ public class Product {
 
     @Column(name = "updated_at")
     private OffsetDateTime updatedAt;
-
-    @ManyToMany
-    @JoinTable(
-            name = "product_category",
-            joinColumns = @JoinColumn(name = "product_id"),
-            inverseJoinColumns = @JoinColumn(name = "category_id")
-    )
-    private Set<Category> categories = new HashSet<>();
 }
