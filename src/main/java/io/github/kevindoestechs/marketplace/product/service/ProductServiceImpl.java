@@ -172,9 +172,13 @@ public class ProductServiceImpl implements ProductService {
         return GetProductResponse.fromProductAndCategories(updatedProduct, categoryResponses);
     }
 
+    @Transactional
     @Override
     public void deleteProduct(Long productId) {
-
+        Product existingProduct = productRepository.findById(productId).orElseThrow(
+                () -> new ResourceNotFoundException("Product not found for Id: " + productId)
+        );
+        productRepository.delete(existingProduct);
     }
 
     // Method extraction for ctg validation
