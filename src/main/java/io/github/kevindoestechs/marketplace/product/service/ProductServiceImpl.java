@@ -31,17 +31,6 @@ public class ProductServiceImpl implements ProductService {
     private final UserRepository userRepository;
     private final ProductCategoryRepository productCategoryRepository;
 
-    @Override
-    public List<GetProductResponse> findAllProducts() {
-        List<GetProductResponse> result = productRepository.findAll().stream()
-                .map(product -> {
-                    List<GetCategoryResponse> responses = getCategoryResponsesByProductId(product.getProductId());
-                    return GetProductResponse.fromProductAndCategories(product, responses);
-                }).toList();
-        return result;
-    }
-
-    //Improvement
     @Transactional(readOnly = true)
     @Override
     public Page<GetProductResponse> findAllProducts(Pageable pageable) {

@@ -8,7 +8,6 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface ProductService {
-    List<GetProductResponse> findAllProducts();
     Page<GetProductResponse> findAllProducts(Pageable pageable);
     GetProductResponse findProductById(Long id);
     GetProductResponse createProduct(CreateProductRequest request, Long sellerId);
