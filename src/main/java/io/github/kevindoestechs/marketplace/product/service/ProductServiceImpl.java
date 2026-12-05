@@ -20,7 +20,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -94,6 +96,7 @@ public class ProductServiceImpl implements ProductService {
                 .price(request.getPrice())
                 .stockQuantity(request.getStockQuantity())
                 .weightGrams(request.getWeightGrams())
+                .createdAt(OffsetDateTime.now())
                 .build();
         Product savedProduct = productRepository.save(product);
 
@@ -135,30 +138,38 @@ public class ProductServiceImpl implements ProductService {
         existingProduct.setPrice(request.getPrice());
         existingProduct.setStockQuantity(request.getStockQuantity());
         existingProduct.setWeightGrams(request.getWeightGrams());
-        Product updatedProduct = productRepository.save(existingProduct);
+        existingProduct.setUpdatedAt(OffsetDateTime.now());
 
         //Link table operations
-        List<ProductCategory> existingProductCategories = productCategoryRepository.findCategoriesByProductId(productId);
-        productCategoryRepository.deleteAll(existingProductCategories);
+        List<ProductCategory> existingLinks = productCategoryRepository.findCategoriesByProductId(productId);
+        Set<Long> requestedCategoryIds = new HashSet<>(categoryIds);
+        Set<Long> existingCategoryIds =  existingLinks.stream()
+                .map(link -> link.getId().getCategoryId())
+                .collect(Collectors.toSet());
 
-        List<ProductCategory> links = categories.stream()
+        List<ProductCategory> toRemove = existingLinks.stream()
+                .filter(link -> !requestedCategoryIds.contains(link.getId().getCategoryId()))
+                .toList();
+        productCategoryRepository.deleteAll(toRemove);
+
+        List<ProductCategory> toAdd = categories.stream()
+                .filter(category -> !existingCategoryIds.contains(category.getCategoryId()))
                 .map(category -> {
-                    ProductCategory productCategory = ProductCategory.builder().build();
                     ProductCategory.ProductCategoryId id = new ProductCategory.ProductCategoryId();
                     id.setProductId(productId);
                     id.setCategoryId(category.getCategoryId());
 
                     return ProductCategory.builder()
                             .id(id)
-                            .product(updatedProduct)
+                            .product(existingProduct)
                             .category(category)
                             .build();
                 }).toList();
-        productCategoryRepository.saveAll(links);
+        productCategoryRepository.saveAll(toAdd);
 
         List<GetCategoryResponse> categoryResponses = categories.stream()
                 .map(GetCategoryResponse::fromCategory).toList();
-        return GetProductResponse.fromProductAndCategories(updatedProduct, categoryResponses);
+        return GetProductResponse.fromProductAndCategories(existingProduct, categoryResponses);
     }
 
     @Transactional

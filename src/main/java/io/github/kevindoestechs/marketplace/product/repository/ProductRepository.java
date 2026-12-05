@@ -34,7 +34,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
         value = """
             SELECT *
             FROM products
-            ORDER BY products_id
+            ORDER BY product_id
         """,
         countQuery = """
             SELECT COUNT(*)
